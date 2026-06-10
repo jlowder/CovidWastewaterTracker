@@ -221,12 +221,17 @@
             const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
             console.log('Headers:', headers);
             
+            const periodCol = headers.find(h => h.toLowerCase().includes('period'));
+
             const data = lines.slice(1).map(line => {
                 const values = line.split(',').map(v => v.replace(/"/g, '').trim());
                 const obj = {};
                 headers.forEach((header, i) => obj[header] = values[i] || '');
                 return obj;
-            }).filter(row => row[headers[0]]); // Filter out empty rows
+            }).filter(row => {
+                // Filter out empty rows and only keep "All Results" to avoid duplicates
+                return row[headers[0]] && (!periodCol || row[periodCol] === 'All Results');
+            });
             
             console.log('Parsed data sample:', data.slice(0, 3));
             return data;
@@ -401,14 +406,20 @@
             }
             // For "National", sourceData remains allData
 
-            // Apply time period filter
+            // Apply time period filter relative to latest available data
             if (period !== 'all') {
-                const cutoffDate = new Date();
-                cutoffDate.setDate(cutoffDate.getDate() - parseInt(period));
-                sourceData = sourceData.filter(d => {
-                    const rowDate = new Date(d[dateCol]);
-                    return !isNaN(rowDate) && rowDate >= cutoffDate;
-                });
+                if (!allData.latestDate) {
+                    allData.latestDate = getLatestDate(allData);
+                }
+                const latestDate = allData.latestDate;
+                if (latestDate) {
+                    const cutoffDate = new Date(latestDate);
+                    cutoffDate.setDate(cutoffDate.getDate() - parseInt(period));
+                    sourceData = sourceData.filter(d => {
+                        const rowDate = new Date(d[dateCol]);
+                        return !isNaN(rowDate) && rowDate >= cutoffDate;
+                    });
+                }
             }
 
             // Process and format data
