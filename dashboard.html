@@ -221,7 +221,7 @@
             const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
             console.log('Headers:', headers);
             
-            const periodCol = headers.find(h => h.includes('Period'));
+            const periodCol = headers.find(h => h.toLowerCase().includes('period'));
 
             const data = lines.slice(1).map(line => {
                 const values = line.split(',').map(v => v.replace(/"/g, '').trim());
