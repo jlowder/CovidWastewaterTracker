@@ -408,7 +408,10 @@
 
             // Apply time period filter relative to latest available data
             if (period !== 'all') {
-                const latestDate = getLatestDate(allData);
+                if (!allData.latestDate) {
+                    allData.latestDate = getLatestDate(allData);
+                }
+                const latestDate = allData.latestDate;
                 if (latestDate) {
                     const cutoffDate = new Date(latestDate);
                     cutoffDate.setDate(cutoffDate.getDate() - parseInt(period));
