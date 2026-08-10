@@ -174,7 +174,7 @@
         </div>
         <div id="region-definitions"></div>
         <div class="footer">
-            Data source: <a href="https://www.cdc.gov/wcms/vizdata/NCEZID_DIDRI/SC2/nwsssc2stateactivitylevelDL.csv" target="_blank" rel="noopener noreferrer">CDC NWSS state activity levels (CSV)</a>
+            Data source: <a href="https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Viral-Activity-Level-for-SARS-CoV-2/atcp-73re" target="_blank" rel="noopener noreferrer">CDC NWSS Wastewater Viral Activity Level (Socrata)</a>
         </div>
     </div>
 
@@ -183,11 +183,10 @@
         let timeSeriesChart = null;
         let pieChart = null;
 
-        const CDC_URL = 'https://www.cdc.gov/wcms/vizdata/NCEZID_DIDRI/SC2/nwsssc2stateactivitylevelDL.csv';
+        const CDC_URL = 'https://data.cdc.gov/resource/atcp-73re.csv?pathogen_target=SARS-CoV-2&$select=state_territory,week_end as date,median(site_wval) as wval&$group=state_territory,week_end&$limit=50000';
         const PROXIES = [
-            '', // Try direct first
-            'https://api.allorigins.win/raw?url=',
-            'https://api.codetabs.com/v1/proxy?quest='
+            '', // Try direct first (native CORS support on data.cdc.gov!)
+            'https://api.allorigins.win/raw?url='
         ];
 
         const ACTIVITY_COLORS = {
